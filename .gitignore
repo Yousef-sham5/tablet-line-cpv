@@ -1,0 +1,15 @@
+# database and raw data (figshare has no license)
+*.db
+*.db-journal
+*.sqlite
+*.zip
+*.csv
+!validation/agreement_table.csv
+
+# files that hold raw rows or full worksheets
+*.xlsx
+*.mpx
+
+# Windows
+Thumbs.db
+desktop.ini
