@@ -48,4 +48,4 @@ UNION ALL
 SELECT 'process_features', COUNT(*) FROM process_features
 UNION ALL
 SELECT 'normalization', COUNT(*) FROM normalization;
--- 4720208, 1005, 1005, 25
+-- ts_raw 4720208, lab 1005, process_features 1005, normalization 25

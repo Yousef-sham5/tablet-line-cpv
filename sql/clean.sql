@@ -1,36 +1,42 @@
 /*
+
+clean.sql
+
 Run order: after import.sql, before explore.sql
 clean.sql script runs once.
 
 The import was done in DB Browser for SQLite.
 DB Browser 3.13.1 imported blanks as NULL.
 
+OVERALL STEPS:
 Null checks per col -> timestamp conversion -> typeof() check -> creating index: batch
+
 */
+
 -- NULL CHECKS
     -- COUNT NULLS IN NON-KEY COLUMNS
     SELECT SUM(tbl_speed IS NULL) AS null_tbl_speed,
-        SUM(fom IS NULL) AS null_fom,
-        SUM(main_comp IS NULL) AS null_main_comp,
-        SUM(tbl_fill IS NULL) AS null_tbl_fill,
-        SUM(SREL IS NULL) AS null_SREL,
-        SUM(stiffness IS NULL) AS null_stiffness,
-        SUM(pre_comp IS NULL) AS null_pre_comp,
-        SUM(produced IS NULL) AS null_produced,
-        SUM(waste IS NULL) AS null_waste,
-        SUM(cyl_main IS NULL) AS null_cyl_main,
-        SUM(cyl_pre IS NULL) AS null_cyl_pre,
-        SUM(ejection IS NULL) AS null_ejection
+           SUM(fom IS NULL) AS null_fom,
+           SUM(main_comp IS NULL) AS null_main_comp,
+           SUM(tbl_fill IS NULL) AS null_tbl_fill,
+           SUM(SREL IS NULL) AS null_SREL,
+           SUM(stiffness IS NULL) AS null_stiffness,
+           SUM(pre_comp IS NULL) AS null_pre_comp,
+           SUM(produced IS NULL) AS null_produced,
+           SUM(waste IS NULL) AS null_waste,
+           SUM(cyl_main IS NULL) AS null_cyl_main,
+           SUM(cyl_pre IS NULL) AS null_cyl_pre,
+           SUM(ejection IS NULL) AS null_ejection
     FROM ts_raw;
     -- 2206, 17291, 2205, 2191, 2244, 2207, 2207, 2494, 2197, 2301, 2494, 2254
 
 
     -- NULL CHECK ON KEY COLUMNS
     SELECT SUM(timestamp IS NULL) AS null_timestamp,
-        SUM(batch IS NULL) AS null_batch,
-        SUM(code IS NULL) AS null_code
+           SUM(batch IS NULL) AS null_batch,
+           SUM(code IS NULL) AS null_code
     FROM ts_raw;
-    -- 0, 0, 0
+    -- null_timestamp 0, null_batch 0, null_code 0
 
 
 -- TIMESTAMP CONVERSION TO ISO 8601
