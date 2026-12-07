@@ -29,7 +29,7 @@ The paper does not give the spec limits in the text. They do show up on the capa
 
 - All files use `;` as the separator.
 - I loaded all 25 time-series files into one table because they have the same 16 columns.
-- 21 files use `YYYY-MM-DD HH:MM:SS`. Files 13, 15, 17 and 23 use `DDMMYYYY HH:MM` with no seconds. I converted these to `YYYY-MM-DD HH:MM`. The seconds can't be recovered, so about 6 rows share each minute in those files.
+- 21 files use `YYYY-MM-DD HH:MM:SS`. Files 13, 15, 17 and 23 use `DDMMYYYY HH:MM` with no seconds. I converted these to `YYYY-MM-DD HH:MM`. The seconds can't be recovered, so about 6 rows share each minute in those files. Run lengths for batches in these files can be off by up to 1 minute, which doesn't matter when batches run for hours.
 - Because of this, I order rows inside a batch by `rowid` (the original file order), not by timestamp. File order is already in time order apart from 2 places (one in file 16, one in file 17).
 
 ## 4. Empty values and gaps
@@ -41,8 +41,13 @@ The paper does not give the spec limits in the text. They do show up on the capa
 
 ## 5. Dates outside the paper's range
 
-- The paper says Nov 2018 to Apr 2021. Batches 64, 65, 67, 68 (file 10) and 73, 75, 76 (file 23) are dated May to June 2018, and the latest timestamp is 3 Dec 2021.
-- My guess is that day and month got swapped, but I can't confirm that, so I didn't change these dates.
+- The paper says Nov 2018 to Apr 2021. 44 batches have timestamps outside that range (query 7 in `explore.sql`):
+  - 7 batches dated 12 May or 12 June 2018: 64, 65, 67, 68 (file 10) and 73, 75, 76 (file 23).
+  - 37 batches dated May to Dec 2021, all between batch 840 and 1005 (files 13, 17 and 23). The latest is 3 Dec 2021 (batch 928).
+- In all 44 batches the day is 12 or less, so the day and month could be swapped. Swapping them puts the dates back inside the range or just after it (the last batches move to early May 2021). For example, 2018-05-12 becomes 5 Dec 2018, and the lab `start` column says dec.18 for batches 64 to 68. Also, batch 1001 starts at 2021-06-05 00:20, three minutes after batch 1000 ends at 2021-05-06 00:17. That only makes sense if 1001 really started on 6 May.
+- So I think some dates got their day and month swapped before the files were shared, maybe when they were saved in Excel. I can't confirm that, so I didn't change any dates.
+- Swapped dates that still land inside the range can't be found this way, so I don't trust any absolute date.
+- Run lengths are not affected. If a batch mixed swapped and normal dates, its run length would be weeks or months, but the longest batch is 116 h (batch 277, which runs over a weekend).
 - For control charts, I use batch number as the time order instead of dates. Batch number follows the lab `start` month in 1,003 of 1,004 steps, so it's a reliable order.
 - The lab `start` column uses Slovenian month abbreviations: maj = May, avg = Aug, okt = Oct.
 
