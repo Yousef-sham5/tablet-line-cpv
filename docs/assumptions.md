@@ -97,6 +97,16 @@ The paper does not give the spec limits in the text. They do show up on the capa
 
 If I run short on time, `SREL_production_max` is the first thing I cut, because the paper never says exactly where the production phase starts.
 
-## 13. Regression
+## 13. Validation tolerance
+
+I set this on 2026-12-08, before running `validation.sql`.
+
+- I compare my 4 features to the authors' values in `Process.csv` using a small relative tolerance. Exact `=` would fail on numbers that really are the same, because the authors' file stores about 10 significant digits (for example 99.86465621) and I rounded mine to 8 decimals.
+- A batch matches if `ABS(mine - authors) <= 0.000001 * ABS(authors)`, which is 0.0001% relative. I wrote it as a multiplication so an authors' value of 0 can't cause a divide by zero.
+- Why this size: rounding to 10 significant digits changes a value by less than 1 part in a billion. The smallest real difference is one 10 s row or one speed change. The biggest batch has 41,710 rows, so one extra row is at least 1/41,710 = 0.0024% of a count. 0.0001% sits between the two, so rounding differences pass and real differences fail.
+- I didn't use 1%. With 1%, a batch with a lot of speed changes would pass even when it's 1 change off, while a batch with few changes would fail. I want every real difference to show up so I can explain it in `validation/mismatches.md`.
+- For the two normalized features I also check the raw gap, `(authors - mine) * factor`, which turns the difference back into rows or changes.
+
+## 14. Regression
 
 The data is observational (normal production, no planned experiments), so regression results only show associations between variables.

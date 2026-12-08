@@ -10,6 +10,9 @@
 *.xlsx
 *.mpx
 
+# folders
+/understanding
+
 # Windows
 Thumbs.db
 desktop.ini
