@@ -30,7 +30,7 @@ Example, batch 765 (code 17, factor 9.6, 3249 rows):
 - row 2 is blank, with speed 0 before and after it
 - gap = 1 (first row) + 1 (blank row) + 1 (row after the blank) = 3
 
-[Excel hand-check of batch 765: add result]
+I recomputed all 4 features for batch 765 in Excel. Mean, speed-0 time and start-up waste match my SQL and the authors. For speed changes, my rule gives 15 and the pandas rule gives 18, and the 3 extra are the first row, the blank row and the row after it.
 
 Bigger gaps come with more blank rows. Batch 154 has 304 blank speed rows and a gap of 305.
 

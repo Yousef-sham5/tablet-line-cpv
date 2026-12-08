@@ -1,6 +1,6 @@
 /*
 
-Run order: after features.sql, before Minitab
+Run order: after features.sql, before batch_765.sql
 validation.sql script runs once but can be re-run.
 
 The import was done in DB Browser for SQLite.
