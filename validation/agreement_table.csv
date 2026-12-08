@@ -1,0 +1,5 @@
+feature_name,n_batches,n_match,pct_match
+tbl_speed_change,1005,0,0.0
+tbl_speed_0_duration,1005,950,94.527
+startup_waste,1005,1005,100.0
+tbl_speed_mean,1005,1005,100.0
