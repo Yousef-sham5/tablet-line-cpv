@@ -2,7 +2,7 @@
 
 This file lists every choice I made about the data before analysing it. Most of these explain differences between my numbers and the authors' numbers, so I wrote them down first.
 
-I confirmed the choices in sections 4, 7, 8, 9, 11 and 12 on 2026-12-06, before writing any feature queries.
+I confirmed the choices in sections 4, 7, 8, 9, 10 and 11 on 2026-12-06, before writing any feature queries.
 
 ## 1. Data source
 
@@ -73,11 +73,7 @@ The paper does not give the spec limits in the text. They do show up on the capa
 - The authors count a change wherever `diff()` is not 0 in pandas. That also counts the first row of each batch and any row next to a blank as a change.
 - I count a change only when the speed is different from the previous non-blank row. My counts may come out slightly lower, and this is a known reason for mismatches.
 
-## 10. SREL
-
-- If I reproduce `SREL_production_max`, I'll remove SREL values above 15 first, like the paper does ("unrealistic" values).
-
-## 11. Laboratory data
+## 10. Laboratory data
 
 - Missing values: `api_l_impurity` 370, `api_total_impurities` 67, `api_water` / `api_ps01` / `api_ps05` / `api_ps09` 26 each, `tbl_min_weight` and `tbl_max_weight` 10, `api_content` 2. The paper says the missing API results all come from one API supplier.
 - I leave `api_l_impurity` out of the regression because 37% of it is missing. For the others, I give N for each analysis.
@@ -85,7 +81,7 @@ The paper does not give the spec limits in the text. They do show up on the capa
 - The solvent column is spelled `resodual_solvent` in the file. I kept the original name.
 - `Process.csv` has the Excel error text `#N/A` in all 6 quality columns (drug release average and min, residual solvent, total impurities, impurity O, impurity L) for batches 988 to 1005. `Laboratory.csv` has real values for these batches. I found this with a `typeof()` check (18 text values per column). Because of this, I always take dissolution and the other quality results from the `lab` table, never from `process_features`.
 
-## 12. Features I'm reproducing
+## 11. Features I'm reproducing
 
 | Feature | Definition | Normalized? |
 |---|---|---|
@@ -93,11 +89,8 @@ The paper does not give the spec limits in the text. They do show up on the capa
 | `tbl_speed_change` | Number of speed changes in the batch | Yes |
 | `tbl_speed_0_duration` | Number of rows with speed = 0 | Yes |
 | `startup_waste` | Max `waste` while `produced` = 0 | No |
-| `SREL_production_max` (optional) | Max SREL while `produced` > 0, values above 15 removed | No |
 
-If I run short on time, `SREL_production_max` is the first thing I cut, because the paper never says exactly where the production phase starts.
-
-## 13. Validation tolerance
+## 12. Validation tolerance
 
 I set this on 2026-12-08, before running `validation.sql`.
 
@@ -107,6 +100,6 @@ I set this on 2026-12-08, before running `validation.sql`.
 - I didn't use 1%. With 1%, a batch with a lot of speed changes would pass even when it's 1 change off, while a batch with few changes would fail. I want every real difference to show up so I can explain it in `validation/mismatches.md`.
 - For the two normalized features I also check the raw gap, `(authors - mine) * factor`, which turns the difference back into rows or changes.
 
-## 14. Regression
+## 13. Regression
 
 The data is observational (normal production, no planned experiments), so regression results only show associations between variables.

@@ -3,7 +3,7 @@
 This file explains every difference between my 4 features (`batch_features`) and the authors' values in `Process.csv` (`process_features`). All numbers come from `sql/validation.sql`.
 
 - Batches compared: 1005
-- Match rule: `ABS(mine - authors) <= 1e-6 * ABS(authors)` (assumptions 13)
+- Match rule: `ABS(mine - authors) <= 1e-6 * ABS(authors)` (assumptions 12)
 - Summary: `validation/agreement_table.csv`
 
 ## Summary

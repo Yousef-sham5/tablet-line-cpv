@@ -5,7 +5,7 @@ validation.sql script runs once but can be re-run.
 
 The import was done in DB Browser for SQLite.
 
-Tolerance: 1e-6 (assumptions 13)
+Tolerance: 1e-6 (assumptions 12)
 
 OVERALL STEPS:
 Create long-format view with batch_features & process_features
