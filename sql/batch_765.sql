@@ -1,6 +1,6 @@
 /*
 
-Run order: after validation.sql, before Minitab
+Run order: after validation.sql, before export.sql
 batch_765.sql is read-only and safe to re-run.
 
 The import was done in DB Browser for SQLite.
