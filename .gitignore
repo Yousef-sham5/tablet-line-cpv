@@ -9,6 +9,7 @@
 # files that hold raw rows or full worksheets
 *.xlsx
 *.mpx
+*.mpx.bak
 
 # folders
 /understanding
