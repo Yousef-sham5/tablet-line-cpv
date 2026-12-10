@@ -2,7 +2,7 @@
 
 ## Overview
 
-After a drug is approved, the FDA expects the manufacturer to keep checking that the process stays in control (Continued Process Verification, CPV). I applied CPV to a public dataset of 1,005 real production batches of a film-coated tablet in 4 strengths (5, 10, 20, 40 mg). The paper that shared the data is about quality prediction, so the CPV framing is mine. My quality attribute is dissolution, the % of drug released in 30 minutes.
+After approval, the FDA expects a manufacturer to keep checking that the process stays in control (Continued Process Verification, CPV). I applied CPV to 1,005 real production batches of a film-coated tablet in 4 strengths (5, 10, 20, 40 mg). The CPV framing is mine; the source paper is about quality prediction. My quality attribute is dissolution, the % of drug released in 30 minutes.
 
 Using SQL (SQLite), Minitab and Excel, I:
 
@@ -10,7 +10,7 @@ Using SQL (SQLite), Minitab and Excel, I:
 2. Checked my features against the authors' values and explained every mismatch.
 3. Reproduced the paper's capability results (Ppk) and repeated them per strength.
 4. Ran I-MR control charts on dissolution and on two press settings.
-5. Fit a regression to find which inputs move with dissolution, and wrote a monitoring plan.
+5. Fit a regression on dissolution and wrote a monitoring plan.
 
 **Key results**
 
@@ -20,11 +20,11 @@ Using SQL (SQLite), Minitab and Excel, I:
 - No batch failed spec, but 14 minimum dissolution results fall outside the control limits (11 in 20 mg), and 13 of them happen mid-campaign.
 - Strength plus 8 inputs explain 32.9% of the variation in minimum dissolution (associations only).
 
-**Setup:** data from Zagar & Mihelic (2022), *Scientific Data* 9, 99. Spec limits from the paper's Figs 1 and 2: `dissolution_av` 80 to 105%, `dissolution_min` 60 to 105% (the 105 was read off the plot). Tools: DB Browser for SQLite 3.13.1, Minitab, Excel. My data choices are in [`docs/assumptions.md`](docs/assumptions.md) and the columns in [`docs/data_dictionary.md`](docs/data_dictionary.md).
+**Setup:** data from Zagar & Mihelic (2022), *Scientific Data* 9, 99. Spec limits from the paper's Figs 1 and 2: `dissolution_av` 80 to 105%, `dissolution_min` 60 to 105% (the 105 was read off the plot). Tools: DB Browser for SQLite 3.13.1, Minitab, Excel. Data choices: [`docs/assumptions.md`](docs/assumptions.md).
 
 ## Data and SQL pipeline
 
-The data has lab results per batch, the press time series (25 files, 4,720,208 rows) and the authors' per-batch features. Problems I found and handled: two timestamp formats (4 files have no seconds), 44 batches with day/month-swapped dates (so I use batch number as the time order), 2,154 fully empty rows, SQLite integer division on the batch-size factors, and `#N/A` text in the authors' quality columns (so dissolution always comes from the lab table).
+The data has lab results per batch, the press time series (4,720,208 rows) and the authors' per-batch features. I handled two timestamp formats, 44 batches with day/month-swapped dates (so batch number is the time order), 2,154 empty rows, SQLite integer division and `#N/A` text in the authors' quality columns.
 
 | File | What it does |
 |---|---|
@@ -37,7 +37,7 @@ The data has lab results per batch, the press time series (25 files, 4,720,208 r
 
 ## Feature check against the authors
 
-A batch matches if `ABS(mine - authors) <= 1e-6 x ABS(authors)`, chosen before the check so that rounding passes but one extra row or speed change fails.
+A batch matches if `ABS(mine - authors) <= 1e-6 x ABS(authors)`, so rounding passes but one extra row fails.
 
 | Feature | Matched |
 |---|---|
@@ -54,7 +54,7 @@ Details: [`validation/mismatches.md`](validation/mismatches.md).
 
 ## Capability (Ppk)
 
-Ppk is the distance from the average to the nearest spec limit in standard deviations, divided by 3. Ppk 1 means 3 standard deviations of room; 1.33 is a common target. Minitab Capability Analysis (Normal), subgroup size 1.
+Ppk is the distance from the average to the nearest spec limit in standard deviations, divided by 3. 1.33 is a common target.
 
 | Ppk | Pooled | 5 mg | 10 mg | 20 mg | 40 mg |
 |---|---|---|---|---|---|
@@ -69,8 +69,7 @@ Ppk is the distance from the average to the nearest spec limit in standard devia
 *Figures 1 and 2. Capability per strength. Pooled versions: `figures/01` and `02`.*
 
 1. **The risk sits in 20 and 40 mg.** Both are below 1.33 on the lower spec side, because their averages are the lowest (89.2 and 88.1%).
-2. **No batch was out of spec.** The Ppk values are predictions from the fitted curve.
-3. **Normality fails for most groups** (Anderson-Darling p < 0.05 in 6 of 8; `figures/07`, `08`), mostly because `dissolution_min` is reported in whole numbers. I kept normal Ppk like the paper and read the per-strength values as approximate.
+2. **Normality fails for most groups** (Anderson-Darling p < 0.05 in 6 of 8; `figures/07`, `08`), mostly because `dissolution_min` is reported in whole numbers. I kept normal Ppk like the paper and read the per-strength values as approximate.
 
 ## Stability (I-MR of minimum dissolution)
 
@@ -87,13 +86,13 @@ I-MR charts per strength in batch order, with tests 1 (point beyond 3 sigma), 2 
 
 *Figure 3. I-MR of minimum dissolution for 20 mg. Other strengths: `figures/03`, `04`, `06`.*
 
-1. **In spec while flagged.** The lowest result is 74% against a 60% limit, yet every strength has flagged points. 20 mg has the most, spread over the whole run.
+1. **In spec while flagged.** The lowest result is 74% (limit 60%), yet every strength has flagged points, most in 20 mg.
 2. **Most flags are mid-campaign.** A campaign is a run of back-to-back batches of one product. 13 of the 14 test 1 points are mid-campaign, so most of the variation builds up during runs.
 3. **One clear 5 mg event:** in campaign 109, batches 446 to 451 run at 96 to 100%, then drop to 86% with the same raw-material lots.
 
 ## Press parameters
 
-Compression force and fill depth (the authors' features), charted for one product code because codes in the same strength run at different settings. Code 17 is the biggest (207 batches, 20 mg).
+The authors' compression force and fill depth features, charted for code 17 (207 batches, 20 mg), since codes in one strength run at different settings.
 
 | Code 17 | Center | Control limits | Test 1 points |
 |---|---|---|---|
@@ -104,7 +103,7 @@ Compression force and fill depth (the authors' features), charted for one produc
 |---|---|
 | ![Figure 4](figures/11_imr_force_code17.png) | ![Figure 5](figures/12_imr_fill_code17.png) |
 
-1. **These are adjusted parameters.** Fill depth looks like a staircase: it is reset between campaigns to hold tablet weight, and force follows. The batch-to-batch wobble is tiny, so every reset gets flagged.
+1. **These are adjusted parameters.** Fill depth is reset between campaigns to hold tablet weight (a staircase), and force follows, so every reset gets flagged.
 2. **One force outlier:** batch 789 at 17.6 kN, but its tensile strength and dissolution look normal, so it may be a recording problem.
 
 ## What moves dissolution (regression)
@@ -147,23 +146,7 @@ Kept (coefficient, % per unit): strength 10/20/40 mg vs 5 mg -4.70/-4.60/-4.76, 
 
 ## Reproducing
 
-Download the files from the figshare collection below, import them into DB Browser for SQLite as described in `sql/import.sql`, run the `.sql` files in the table order, export `minitab_view` to `data/minitab.csv` and open it in Minitab.
-
-## Repository structure
-
-<details>
-<summary>Show folder layout</summary>
-
-```
-tablet-line-cpv/
-├── sql/          # 7 queries, run in order
-├── docs/         # assumptions.md, data_dictionary.md
-├── validation/   # agreement_table.csv, mismatches.md
-├── figures/      # 01 to 14, Minitab outputs
-└── README.md
-```
-
-</details>
+Download the figshare files, import them as described in `sql/import.sql`, run the `.sql` files in table order and open the exported `data/minitab.csv` in Minitab.
 
 ## Sources
 
