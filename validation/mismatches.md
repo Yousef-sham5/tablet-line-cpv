@@ -32,8 +32,6 @@ Example, batch 765 (code 17, factor 9.6, 3249 rows):
 
 I recomputed all 4 features for batch 765 in Excel. Mean, speed-0 time and start-up waste match my SQL and the authors. For speed changes, my rule gives 15 and the pandas rule gives 18, and the 3 extra are the first row, the blank row and the row after it.
 
-Bigger gaps come with more blank rows. Batch 154 has 304 blank speed rows and a gap of 305.
-
 I kept my rule. A blank row is a missing reading, so I don't count it as the press changing speed.
 
 ## 2. tbl_speed_0_duration (950 / 1005)
@@ -43,7 +41,7 @@ All 55 misses have `weekend` = yes, and there are 55 weekend batches in total. S
 The paper says weekend and holiday downtime was taken off the time at speed 0, but the shared code doesn't show how. I didn't subtract it (assumptions 8).
 
 Size of the gaps (query 3, `gap_hours = raw_gap x 10 / 3600`):
-- 35 batches are whole days: 33 x 48 h (17280 rows), batch 956 72 h, batch 277 96 h
+- 35 batches are whole days: 33 x 48 h (17280 rows), 1 x 72 h and 1 x 96 h (batch 277)
 - 5 batches are 48 h + 1 row (17281 rows)
 - 15 batches aren't whole days, between 33 h and 69 h
 
@@ -52,10 +50,10 @@ So for most batches the authors took off whole weekend days. For the other 15 I 
 ## 3. What matched
 
 - `tbl_speed_mean` and `startup_waste` match on all 1005 batches.
-- Factor 4.8 for codes 14 and 16: all 9 non-weekend batches with these codes match on `tbl_speed_0_duration`. With the lab batch size (factor 48) they would be 10x off, so the authors used 4.8 as well (assumptions 7).
+- Factor 4.8 for codes 14 and 16 (assumptions 7): every non-weekend batch matches on `tbl_speed_0_duration`, and that includes these codes. With the lab batch size (factor 48) they would be 10x off, so the authors used 4.8 too.
 
 ## 4. What this means for the analysis
 
 - `tbl_speed_mean` and `startup_waste` can be used as they are.
 - `tbl_speed_change`: the difference comes only from the counting rule. Most batches shift by 1 change, and the 58 batches with blank rows shift by more, so the authors' values over-count changes in those batches.
-- `tbl_speed_0_duration`: for the 55 weekend batches, mine includes the weekend downtime. In Minitab I use [my values / the authors' values / leave out the weekend batches] for this feature.
+- `tbl_speed_0_duration`: for the 55 weekend batches, mine includes the weekend downtime. In Minitab I left the weekend batches out for this feature. `export.sql` sets it to blank when `weekend` = yes, so 55 batches are blank in `data/minitab.csv`.
