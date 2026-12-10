@@ -134,10 +134,11 @@ All outcomes come from this table, never from `process_features` (assumptions 10
 | `startup_waste` | number | tablets | Max `waste` while `produced` = 0 | 32 to 33,257 | 0 |
 | `tbl_speed_change` | number | changes / factor | No. of speed changes vs the last non-blank speed, divided by the factor | 0.3125 to 111.875 | 0 |
 
-## 6. Views (from validation.sql)
+## 6. Views (from validation.sql and export.sql)
 
 | View | Rows | What it holds |
 |---|---|---|
 | `features_view` | 4,020 | My value and the authors' value for each batch x feature (1,005 x 4) |
 | `mismatch_view` | 1,060 | Batch x feature rows that fail the tolerance, with `code`, `weekend` and `raw_gap` |
 | `gap_summary_view` | 58 | No. of batches per `raw_gap` value for each feature, plus `gap_hours` for speed-0 time |
+| `minitab_view` | 1,005 | One row per batch, 36 columns: lab results, my 4 features (speed-0 time blank for weekend batches), the authors' press features and campaign. Exported to `data/minitab.csv` for Minitab |

@@ -22,7 +22,7 @@ The paper does not give the spec limits in the text. They do show up on the capa
 
 - The LSL lines sit right on axis ticks (80 and 60), so I'm confident about those.
 - The USL line sits between the last tick (104) and the edge of the plot, so I read it as 105. It could be off by about 1%. This mainly matters for `dissolution_min`, where the upper side gives the lower Ppk.
-- Check: before splitting by strength, I'll run capability on all 1,005 batches with these limits. If I get Ppk = 1.05 and 1.52, my limits and data match the paper.
+- Check: before splitting by strength, I ran capability on all 1,005 batches with these limits and got Ppk = 1.05 and 1.53 (paper 1.05 and 1.52), so my limits and data match the paper. The small gap on the second one comes from reading the USL off the plot.
 - The paper only reports Ppk for all strengths pooled. I'm assuming the same limits apply to each strength (5, 10, 20, 40 mg) because the paper doesn't give separate ones.
 
 ## 3. Time-series import and timestamps
@@ -66,7 +66,7 @@ The paper does not give the spec limits in the text. They do show up on the capa
 ## 8. Weekends and holidays
 
 - The paper says weekend and holiday downtime was subtracted from time at speed 0, but it doesn't say how they found that time, and the shared code doesn't do it.
-- I don't subtract it. Batches with `weekend` = yes in `Process.csv` will probably not match the authors for `tbl_speed_0_duration`, and I'll use that flag to explain the mismatch.
+- I don't subtract it. All 55 batches with `weekend` = yes miss the authors' `tbl_speed_0_duration` and every other batch matches (`validation/mismatches.md` section 2). In Minitab I left this feature blank for the weekend batches.
 
 ## 9. Speed-change count
 
@@ -77,7 +77,7 @@ The paper does not give the spec limits in the text. They do show up on the capa
 
 - Missing values: `api_l_impurity` 370, `api_total_impurities` 67, `api_water` / `api_ps01` / `api_ps05` / `api_ps09` 26 each, `tbl_min_weight` and `tbl_max_weight` 10, `api_content` 2. The paper says the missing API results all come from one API supplier.
 - I leave `api_l_impurity` out of the regression because 37% of it is missing. For the others, I give N for each analysis.
-- `dissolution_min` is always a whole number (all 1,005 values), so its histogram looks spiky and a normality test might fail even if the process is fine. I'll mention this next to the Ppk results.
+- `dissolution_min` is always a whole number (all 1,005 values), so its histogram looks spiky and a normality test might fail even if the process is fine. The Anderson-Darling test did fail for all 4 strengths (p < 0.05), so the README gives the per-strength Ppk values as approximate.
 - The solvent column is spelled `resodual_solvent` in the file. I kept the original name.
 - `Process.csv` has the Excel error text `#N/A` in all 6 quality columns (drug release average and min, residual solvent, total impurities, impurity O, impurity L) for batches 988 to 1005. `Laboratory.csv` has real values for these batches. I found this with a `typeof()` check (18 text values per column). Because of this, I always take dissolution and the other quality results from the `lab` table, never from `process_features`.
 
@@ -103,3 +103,8 @@ I set this on 2026-12-08, before running `validation.sql`.
 ## 13. Regression
 
 The data is observational (normal production, no planned experiments), so regression results only show associations between variables.
+
+- Response: `dissolution_min`. Inputs: the 18 raw-material results, `tbl_tensile`, `tbl_rsd_weight`, `main_comp_force_mean` and 3 of my features (`tbl_speed_mean`, `tbl_speed_change`, `startup_waste`). Strength goes in as a categorical term (`strength_num`) because each strength has its own average.
+- Left out: `api_l_impurity` (37% missing, section 10), `tbl_speed_0_duration` (blank for the 55 weekend batches, section 8), `tbl_fill_mean` (it mostly reflects tablet size), and `ejection_mean` and `stiffness_mean` (not in my plan).
+- N = 936, because 69 batches miss at least one API result.
+- I cut the inputs down with backward elimination at α = 0.05. This is a screening step, so I treat the kept inputs as things to watch.
