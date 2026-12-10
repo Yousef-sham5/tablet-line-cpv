@@ -113,7 +113,7 @@ The authors' compression force and fill depth features, charted for code 17 (207
 | Model | Inputs | R² | R²(adj) | R²(pred) |
 |---|---|---|---|---|
 | Full | 24 + strength | 34.4% | 32.5% | 30.1% |
-| Reduced | 8 + strength | 32.9% | 32.2% | 31.1% |
+| Reduced | 8 + strength | 32.9% | 32.1% | 31.1% |
 
 Kept (coefficient, % per unit): strength 10/20/40 mg vs 5 mg -4.70/-4.60/-4.76, `lactose_sieve0045` +0.65, `lactose_sieve015` -0.39, `starch_ph` -4.34, `starch_water` +0.76, `tbl_tensile` +3.64, `tbl_rsd_weight` +0.42, `tbl_speed_mean` +0.027, `startup_waste` +0.00008. All p < 0.05.
 
